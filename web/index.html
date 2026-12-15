@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AETHER · Traffic analysis</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>AETHER <span class="brand-sub">Traffic analysis</span></div>
+  <div class="top-actions"><span class="status" id="status" role="status">Opening scenes</span><button id="export" disabled>Export metrics <span aria-hidden="true">↓</span></button></div>
+</header>
+<main>
+  <section class="intro" aria-labelledby="scene-title">
+    <div><p id="scene-source" class="source"></p><h1 id="scene-title">Scene review</h1></div>
+    <div class="selectors"><label for="scene">Scene<select id="scene"></select></label><label for="run">Results<select id="run"></select></label></div>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <div class="desk" id="desk" hidden>
+    <section class="player" aria-label="Video review">
+      <div class="panel-head">
+        <label class="mode"><span>View</span><select id="mode"></select></label>
+        <div class="tools" aria-label="Overlay options">
+          <button id="tracks" aria-pressed="true">Tracks</button><button id="paths" aria-pressed="true">Trails</button><button id="tiles" aria-pressed="false">Tiles</button><button id="heat" aria-pressed="false">Density</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <video id="video" muted playsinline preload="auto" aria-label="Traffic footage"></video>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <span id="view-left" class="view-label left"></span><span id="view-right" class="view-label right" hidden></span>
+        <div id="split" class="split" hidden></div>
+        <label class="sr-only" for="divider">Comparison divider</label><input id="divider" type="range" min="5" max="95" value="50" hidden>
+        <span id="frame-live" class="frame-live"></span>
+      </div>
+      <div class="transport">
+        <button id="play" aria-label="Play" title="Play or pause (Space)">▶</button>
+        <button id="prev" aria-label="Previous frame" title="Previous frame (←)">‹</button>
+        <button id="next" aria-label="Next frame" title="Next frame (→)">›</button>
+        <span id="clock" class="mono">0:00 / 0:00</span>
+        <label class="sr-only" for="speed">Playback speed</label><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </div>
+      <div class="timeline">
+        <div class="timeline-head"><strong>Track activity</strong><button id="peak">Peak frame ↗</button><button id="gap">Prediction ↗</button><button id="miss">Miss ↗</button></div>
+        <canvas id="activity" aria-hidden="true"></canvas>
+        <input type="range" id="seek" value="0" min="0" max="0" aria-label="Seek to frame">
+        <div id="ticks" aria-hidden="true"></div>
+      </div>
+    </section>
+    <aside class="inspector" aria-labelledby="inspect-title">
+      <div class="panel-head"><h2 id="inspect-title">Frame inspector</h2><span class="mono accent" id="frame-id"></span></div>
+      <p id="inspected-view"></p>
+      <div class="stats">
+        <div><span id="stat-track">0</span><small id="stat-label">Tracks</small></div>
+        <div><span id="stat-seen">0</span><small>Observed</small></div>
+        <div><span id="stat-pred">0</span><small>Predicted</small></div>
+      </div>
+      <div class="legend"><span><i></i>Observed</span><span><i></i>Predicted</span></div>
+      <section class="inspect-block">
+        <div class="block-title"><h3>Track detail</h3><select id="track-select" aria-label="Select track"><option value="">Pick a track</option></select></div>
+        <div id="track-detail" class="detail"><p>Select a box in the video to follow its ID.</p></div>
+      </section>
+      <section class="inspect-block scheduler">
+        <div class="block-title"><h3>Inference regions</h3><span id="scan"></span></div>
+        <div class="tile-map" id="tile-map"></div>
+        <div id="tile-detail" class="detail"></div>
+      </section>
+      <section class="inspect-block evidence" id="evidence" hidden>
+        <div class="block-title"><h3>Fixed vs adaptive</h3><a href="#benchmark">Full results ↓</a></div>
+        <dl id="evidence-list"></dl>
+      </section>
+      <section class="inspect-block context">
+        <div class="block-title"><h3>Scene source</h3><a id="source-link" target="_blank" rel="noreferrer">Dataset ↗</a></div>
+        <p id="provenance" class="detail"></p>
+      </section>
+    </aside>
+  </div>
+  <section class="benchmark" id="benchmark" aria-labelledby="benchmark-title" hidden>
+    <div class="panel-head benchmark-head"><div><h2 id="benchmark-title">Benchmark</h2><p id="results-caption"></p></div><span id="device"></span></div>
+    <div class="table-wrap"><table><thead><tr><th>Mode</th><th>Detector calls</th><th>Processing FPS</th><th>Frame p95</th><th>IDF1</th><th>Track recall</th><th>Peak matched</th></tr></thead><tbody id="result-rows"></tbody></table></div>
+    <p id="takeaway"></p>
+    <details id="reading"><summary>How these numbers were measured</summary><div id="measurement"></div></details>
+  </section>
+</main>
+<footer><span>AETHER</span><span>Local video workspace</span></footer>
+</body>
+</html>
